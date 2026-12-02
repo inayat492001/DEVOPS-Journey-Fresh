@@ -658,6 +658,736 @@ Ex: 192.168.0.1/24
 
 ------- till 255
 
+*************************Dt:06-11-2026*************************
+
+VPC(Virtual Private Cloud)
+
+=> A VPC is a logically isolated, private network hosted within a publuc cloud(AWS)
+
+-> Your cloud resources are logically seperated from other customers using same public cloud
+
+2) SUbnet:
+
+-> A subnet is a smaller IP range inside a VPC.
+
+-> A subnet belongs to one AZ(Availability zone).
+
+
+3) IGW (Internet Gateway)
+
+=> An Internet Gateway(IGW) connects your VPC to the Internet
+
+-> But attaching IGW, does not make subnets public.
+
+-> YOu will have to define a route
+
+4) Route Tables:
+
+-> A route table contains the rules that decide where traffic should go
+
+Ex: Public Route:
+   
+    Destination                             Target
+
+    10.0.0.0/16                             local  (Traffic inside VPC stays local)
+
+    10.0.1.0/24                              IGW   (Traffic gowing to internet goes to IGW)
+
+5)NAT Gateway 
+
+-> A NAT Gateway allow resources in a private subnet to access the internet but prevents the internet from directly reaching them.
+
+-> NAT Gateway lines inside your "public subnet"
+
+
+                                            Subnets
+                                               |
+        |---------------------------------------------------------------------|
+     Public                                                                Private
+
+-> Public Subnet has a route to IGW                                   Private subnet has a route to NAT Gateway
+
+
+Create Custom VPC -> 10.0.0.0/16 <- CIDR
+
+2 Pub Subnets                                                           2 pub Subnets
+
+10.0.1.0/24                                                              10.0.3.0/24
+
+10.0.2.0/24                                                              10.0.4.0/24
+
+ 1 IGW
+
+ 1 NAT GW (One reg
+
+************************Dt:9-11-2026*****************************
+==> BASTION
+
+-> A Bastion host is a server placed in a public subnet so administrators can securely access private servers.
+
+-> Instead of giving every private server a public IP, Only the bastion gets a public IP.
+
+Private key is required bastion
+
+     Admin
+       |
+    Internet
+       |
+   Bastion host in public subnet (Jump Server)
+       |
+   Private Instance in private subnet
+
+-> System Copy(SCP):
+
+scp -i /path/key /path/key ubuntu@PUBLIC_IP
+
+:/home/ubuntu
+
+scp -i serverkey.pem privatekey.pem ubuntu@PUBLC_IP
+
+sudo hostnamectl set-hostname private_instance.
+
+then closed the terminal
+
+ssh -i private_keypair-N.pem -o "ProxyCommand=ssh -i server-demo-keypair.pem ubuntu@PUBLIC_IP" ubuntu@private_IP
+
+ssh -o proxycommand= ssh -W %h:%p bastion_user @bastiohost keypair @private_server.
+
+***************************Dt:10-11-2026***********************
+
+prometheus grafana lowkey & opentelemetry are for observability
+
+cncf landscape to check opensource tool.
+
+Visibility Alerting Automation Cloud watch.
+
+We have two major Architecture to deploy complete applicaion
+
+1. Monolithic
+
+2. Micro Services
+
+The four building blocks of cloud watch
+
+1. Metrics -> Time series data store, hardware info collects, CPU, RAM, Network, Memory
+
+2. Logs -> Text records written by your Apps.
+
+3. Alarms -> Rules that watch a metrics.
+
+4. Dashboards
+
+
+i. metrics -> Time based for hardware.
+
+ii. Log groups -> log stream -> log events -> are actual logs
+
+iii. Event bridge -> React to events and starts an action automatically
+
+ -y is bypass
+
+A log events: Is one entry or record in an application or system log.
+
+It usually contains:
+
+Time stamp: When it occured
+
+Message: the actual log text
+
+Meta data: Optional fields such as severity
+
+Request ID, or Service Name.
+
+log group:- All logs for an application service.
+
+log stream:- (logs from one instance, container) log stream is a sequence of log events emitted by one specific source within a log group.
+
+
+*********************************Dt:11-11-2026**************************
+
+
+                           VPC Chart Flow
+
+
+1. VPC --> subnets --> Private --> Public
+
+2. IGW --> attach it to a VPC
+
+3. Route Tables: -->
+                    Public, Private.
+
+i. Local VPC/Cidr.
+ 0.0.0.0    IGW  -> IGW0..
+
+ii. subnets associations
+
+   pub_sub_A _
+              |_  Select
+   pub_sub_B _| 
+
+4. Private Routetable
+
+   Subnet association.
+
+   pvt-sub_A _
+              |_ Select 
+   pvt-sub-B _|
+
+5. NAT GW (If Only Requirments)
+
+   It also creates and "Elastic IP"
+   Regional and Zonal ($ 0.056/hr)
+
+pvt-RT > Edit route
+
+0.0.0.0/0  NAT_GW
+
+scp -i path/key pathkey ubuntu@publicID:/home/ubuntu/
+  (Service_Key  (Private_Key)
+
+ls -key
+
+sudo chmod 400 key_name
+
+ssh -i private key ubuntu@privatekey
+
+                                SG's
+                                 |
+       |----------------------------------------------------|
+   Bastion-SG                                          Private-SG
+ ssh allow from 0.0.0.0/0 anywhere/my IP            allow traffic from bastion-SG
+
+
+***Amazon RDS:-
+
+==> AMazon RDS is a managed rational data base service.
+
+Ex:- my sql
+     postgre sql
+     orecle
+     Maria DB
+
+Collection if data CRUD(Create, Read, Update, Delete)
+
+realtional D.B is coloms, rows, i.e; in table format
+
+2. If you install db server on EC2 manually you mus handle:
+
+==> O.S Selection
+
+==> D.B Installation
+
+==> D.B Configuration
+
+==> backup scripts
+
+3. RDS Components:
+
+a. database Engine:
+
+ data base Engine ask you to select actual database software.
+
+   -My Sql
+   -Postgre Sql
+
+b. Database Instance:
+
+ The virtual Data base Server running he engine da.t3.micro --> free tier eligibile.
+
+db t4.g.micro
+
+c. End point:-
+   RDS gives you a DNS endpoints
+
+ Ex:- my-db.123.ap-south1--
+
+d. ports:-   DB                  port
+
+          my sql                  3306
+         
+         postgre sql            5432/5433
+
+         Mana D.B                 3306
+
+e. Automated Backups:-
+
+-> RDS can automatically backup your database.
+
+-> backup       retention period
+
+
+my sql -h endpoint  -u admin-p
+
+SHOW DATA BASES
+
+CREATE database practice
+
+Security group: Acts as a firewall for the instances it controls incoming and outgoing traffic.
+
+=> Attached to EC2 or databases.
+
+=> It's stateful: If inbound is allowed, outbound response is automatically allowed.
+
+
+==> NACL (Network Access Control List)
+
+--> NACL act as a  for the subnets, not instance.
+
+--> Controls traffic entering or leaving the whole sunets.
+
+--> It is stateless: inbound and outbound rules.
+
+--> It has both allow and deny rules.
+
+==> AWS Route 53:-
+
+--> Route 53 is AWS Domain Name System (DNS) service, which converts human readable domain names to machine readable IP address.
+
+==> Hosted Zone:-
+
+-> A hosted zones is a DNS configuration file for a domain inside Route 53.
+
+-> Inside the hosted zone you can create DNS records.
+
+ example.com --> 54.128.10.0
+
+ 192.108.1.1 --> api.example.com
+
+
+                     Hosted Zone
+                           |
+   |----------------------------------------------|
+ Public-H.Z                                 Private-H.Z
+
+-Used for domain accessible              - Used inside a VPC.
+over internet
+
+==> Common DNS Records:-
+                                 Name                          IPV4
+
+- A Records                 www.exp.com      -------------> 10.0.0.16
+
+- AAAA Records              www.exp.com      -------------> IPV6 -> 203.11d.186
+
+- CNAME Records                Name              ---------> Name
+
+
+
+**************************Dt:16-11-2026**************************
+      
+    ========================DOCKER=======================
+
+=> Containerization: 
+
+--> What is Containerization?
+
+- It is a technology that package an application along with it dependencies, Libraries and configuration into single isolated unit.
+
+--> What is Hypervisor?
+
+- A hypervisor is a software that creates, runs and manages virtual machine on physical hardware. 
+
+=> Virtualization VS Containerization
+
+Features:                   Containerization:                       Virtualization:
+
+Unit                        Container                                  VM
+
+OS                          Shared, Host, Kernal                      
+
+Kernal                      Shared
+
+Size & Startup              Usually smaller and faster to start       Usually larger and slower to start
+
+Common Use                 Running different OS or Stronger seperation Deploying and scaling applications consistently
+
+
+--> VIrualization:- Runs multiple V>M hass its own OS and virtualized hardware.
+
+ A concept of packing App. Containerizaion forntend technology.
+
+ html, Java, Java Script, CSS, React.Js, Angular.JS, tailwind.css
+
+ backend technology
+
+Java, Python, go, ruby, rust, C++, 
+
+
+
+Frontend (frame works):
+
+-HTML
+-CSS
+-JavaScript
+-React.JS
+-Angular.JS
+-View.JS
+-tailwind.css
+
+
+Backend Technologies:
+
+-Java
+-Python
+-Ruby
+-Gau
+-Raust
+-C++
+-C#
+-.Net
+
+Backend (Frameworks):
+
+- Spring
+- Springboot
+- Django
+- Fast API
+- Flask
+- Node.JS
+
+Database:
+-MYSQL
+
+
+
+
+
+
+
+
+Containerization Tool:
+
+- Docker
+
+- Podman -> It is more secure than Docker like which is used in baking sector or any hihghly secured place
+
+- Container D
+
+- CRIO
+
+
+These all are open source
+
+- Container is a isolated environment where as docker is a tool which we used to manage & create container.
+
+ Feature virtulaization containarization.
+
+ Unit, OS, Kernel, tech, Startup, resources.
+
+ OS seperate guest O.S for VM.
+
+                              Docker CLI
+                                   |
+                               REST API
+                                   |
+                             DOCKER DEAMON
+                                   |
+                               run c (Run Container)
+                                   |
+                               lib container
+                                   |
+                            namespace cGroup
+
+ Docker daemon is a service which manages images, volumes, networks, & manage container.
+
+ run 'c' --> It will create and run container.  
+
+Docker Installation in Windows, Linux
+
+Docker Setup
+
+Docker Adhoc commands
+
+Docker File
+
+Volumes, Network, Docker Compose
+
+Intoduction to Container Orchestration Tool.
+
+Library:- Is reusable code, that provider funtionally you can use in your program.
+
+Dependency:- Is anything your project relies on to build and run.
+
+A container is an lightweight isolated package of Software that run consistently across environments.
+
+  It Includes:
+
+-> The application code
+-> Run time
+-> System libraries
+-> Configuration Files
+
+Containers are build by docker Image and run by a container runtime such as docker or container d.
+
+=> Podman:- is a open source secure & light weight container engine used to devlope run & manage, Containers and container Image it is daemonless alternative to 
+docker.
+
+--Key Features:
+
+-> No daemon required
+
+-> Rootless containers
+
+-> Docker compatible CLI
+
+-> More Secure
+
+-> Multi-Container APP
+
+=> Rootless Container:- To run podman containers, root privilages not required.
+
+More Secure:- Podman launches each container with a security enhanced Linux label and its rootless features make it more secure.
+
+Pods:- Pods are groups of containers that run together and share the same resources.
+
+Users can run podman on various Linux distributors such as:
+
+=> RedHat Enterprise Linux
+=> Fedora
+=> centos
+=> ubuntu
+
+Buildah and skopen
+
+- Both used with podman to manage container images and build containers
+
+Builah:- used to push and pull images from remote registries.
+
+Skope:- used to push and images from remotes registeries.
+
+Registries:- It's a remote location where we find pre build containers.
+
+
+                         ----:-PODMAN COMMANDS-:----
+
+=> Podman Info:-
+
+=> Podman search nginx
+
+=> podman images --> Checking already downloaded images.
+
+=> To download an image
+  podman pull image name
+
+=> podman run an image name to run an image.
+
+=> To run the image in detach or in the background we use (-d).
+
+podman run -d image name.
+
+=> To see the running containers.
+ podman ps
+
+=> To see the running containers.
+ podman ps
+
+=> port binding of containers.
+   podman run -dt -p 8080:80 |image name
+
+=> To stop the Application
+   podman stop application ID
+
+=> To see all the existing containers.
+   podman ps-a
+
+=> To remove the existing containers podman rm <container_name>
+
+=> CMD--> tells podman what commands to run when the container starts.
+
+   for ex:- CMD ["Python", "app.py"]
+
+   here python is the interpreter
+   app.py is the python file to execute.
+
+Interpreter:- It's a program that reads and execute source code line by line.
+
+Runtime:-
+
+      Runtime Environment:-
+A software that executes code such as
+
+=> A JavaScript runtime
+=> Python interpreter
+=> The Node.Js runtime
+=> The AWS lambda runtime 
+
+Source Code:- Is the human-readable text written in a programming language that defines what a program does.
+
+*************************Dt:18-11-2026*************************
+  docker file -> Set of instructions provide to create a Image
+
+  Rollback:- It the version of the current image doesn't work we can go back to the previous image its known as Rollback.
+
+=> To check the logs we use
+  journalctl -u docker.service --no-pager -n 100
+
+  --no-pager = don't open an interactive pager
+
+ -u = unit
+
+nginx:alpine -> Starts with a lightweight linux image that already has nginx installed.
+
+Alpine --> Small, Light weight Linux System.
+
+Docker Image:- It's a package template that contains software & files needed for an app to private registry -Amazon ECR, Jfrog, Azure, google.
+
+
+
+*****************************Dt:19-11-2026***************************
+
+
+Public registry - dockerhule
+
+Proxy Server
+
+nginx, tomcat apache, apache, http of dockerhule is a private registry.
+
+1. Docker pull image name
+
+2. Docker run -d -p systemport: defaultport -image name.
+
+3. docker images
+
+4. docker contain ls
+
+5. docker ps-a
+
+6. docker start container Id
+
+7. docker stop container Id
+
+8. docker rm container Id
+
+9. docker rmi imagename
+
+10. docker inspect imagename
+
+11. docker inspect con.Id
+
+12. docker search Image_Name
+
+
+
+
+
+
+*************************Dt:23-11-2026*************************
+
+
+
+==> Network:
+
+1. Bridge (Default)
+
+2. Null (It will become Isolate container to use as backup)
+
+3.Host (It will be called for Machine, So it)
+
+4. User define Network: 
+
+
+==> Volumes:
+
+Task: Create and Attach
+
+Assignment:
+
+1. Create your own network and  Run containers with in that Network.
+
+2. Create & attach Volume and populate some data from container & verifiy it.
+
+3. Explore docker compose
+
+********************Dt:24-11-2026*********************
+
+==> Docker Compose: (It is learned as Proof Of Concept)
+
+**Interview Question:-
+- What's the extension for the docker file?
+A: There's a no extension for the docker files.
+
+- In the docker file what is the first command is used and the last command?
+A: The first command is: FROM
+   The last command is: CMD
+
+
+
+Implementation Steps:
+
+1. Create One docker_compose.yaml file:
+
+ -Write instructions(boot) in this for front end container, Back End container, Network and Volumes
+
+2. Then run command: docker compose up
+
+3. Write Docker File with these commands:
+                                         FROM
+                                         RUN
+                                         COPY
+                                         WORKDIR
+                                         EXPOSE
+                                         CMD
+Note: The commands which we have to give in Docker File is totally depends on the application.
+
+
+ 
+Common Development concepts:
+
+1. What is Frontend?
+
+2. What is Backend?
+
+3. How mvd module view templates?
+
+4. What is database? SQL & No SQL
+
+5. What is microservices? How it works
+
+6. Microservice Vs Monolithic
+
+7. What is REST API?
+
+8. What is Cors?
+
+
+
+***********************************Dt:30-11-2026**********************************
+
+                                  BASH SCRIPTING
+
+==> Bash is nothing but terminal type is used for Linux Operating System. It is used to automate 
+
+--> Programming  Concepts:
+
+- I/O Operations
+- File Extension
+- Basic Syntax
+- Data Types
+- Variables
+- Conditional Statements
+- Loops
+- Functions
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
