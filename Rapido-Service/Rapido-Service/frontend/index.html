@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapido | Ride booking lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header><div class="shell header"><a class="brand" href="/">rapido<span>.</span></a><span class="lab">Kubernetes learning demo</span></div></header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">CITY RIDES</p>
+      <h1>Your next ride,<br>made simple.</h1>
+      <p>Choose a ride, estimate the fare and try a simulated booking.</p>
+    </section>
+    <div class="layout">
+      <section class="panel">
+        <h2>Plan your ride</h2>
+        <form id="ride-form">
+          <label>Pickup location<input name="pickup" placeholder="e.g. Ameerpet" required maxlength="100"></label>
+          <label>Drop-off location<input name="dropoff" placeholder="e.g. HiTech City" required maxlength="100"></label>
+          <label>Approximate distance (km)<input name="distance" type="number" min="0.5" max="100" step="0.5" value="5" required></label>
+          <fieldset><legend>Ride type</legend><div class="rides">
+            <label class="ride"><input type="radio" name="ride_type" value="bike" checked><span>Bike<small>Budget-friendly</small></span></label>
+            <label class="ride"><input type="radio" name="ride_type" value="auto"><span>Auto<small>Everyday travel</small></span></label>
+            <label class="ride"><input type="radio" name="ride_type" value="cab"><span>Cab<small>Extra comfort</small></span></label>
+          </div></fieldset>
+          <button id="quote" type="submit">Get fare estimate <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <aside class="panel summary">
+        <h2>Ride estimate</h2>
+        <div id="estimate" class="price">—</div>
+        <p id="details">Enter your route to calculate a demo fare.</p>
+        <button id="book" class="secondary" type="button" disabled>Confirm demo ride</button>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p class="notice">Practice only. No real rides, live GPS, payments or driver dispatch.</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="shell">Independent DevOps learning project. Not affiliated with any ride-hailing company.</footer>
+</body></html>

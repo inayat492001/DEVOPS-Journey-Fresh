@@ -1,0 +1,15 @@
+service:
+  type: NodePort
+ports:
+  web:
+    nodePort: 30080
+ingressClass:
+  enabled: true
+  name: traefik
+  isDefaultClass: false
+providers:
+  kubernetesIngress:
+    enabled: true
+ingressRoute:
+  dashboard:
+    enabled: false

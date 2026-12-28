@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rapido
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rapido-frontend
+  namespace: rapido
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rapido-frontend
+  template:
+    metadata:
+      labels:
+        app: rapido-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: DOCKERHUB_USER/rapido-frontend:v1
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rapido-frontend
+  namespace: rapido
+spec:
+  type: ClusterIP
+  selector:
+    app: rapido-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rapido-backend
+  namespace: rapido
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: rapido-backend
+  template:
+    metadata:
+      labels:
+        app: rapido-backend
+    spec:
+      containers:
+      - name: backend
+        image: DOCKERHUB_USER/rapido-backend:v1
+        ports:
+        - containerPort: 5000
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          periodSeconds: 10
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 250m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rapido-backend
+  namespace: rapido
+spec:
+  type: ClusterIP
+  selector:
+    app: rapido-backend
+  ports:
+  - port: 5000
+    targetPort: 5000
